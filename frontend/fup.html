@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brussels Airlines - Frequently Used Prompts (FUP)</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="fup.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+</head>
+<body class="fup-mode">
+
+    <!-- Header / Navigation -->
+    <header class="header">
+        <div class="header-top">
+            <div class="container header-inner">
+                <a href="#" class="logo">
+                    <span class="logo-text">Brussels Airlines</span>
+                    <span class="logo-dot">●</span>
+                </a>
+                <nav class="main-nav">
+                    <a href="#">Book</a>
+                    <a href="#">Plan & Travel</a>
+                    <a href="#">Miles & More</a>
+                    <a href="#">Help & Contact</a>
+                </nav>
+                <div class="header-actions">
+                    <button class="btn-icon" title="Search">
+                        <span class="material-symbols-outlined">search</span>
+                    </button>
+                    <button class="btn-login">
+                        <span class="material-symbols-outlined">person</span>
+                        <span>Login</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Breadcrumb -->
+        <div class="breadcrumb-bar">
+            <div class="container">
+                <nav class="breadcrumb">
+                    <a href="#">Home</a>
+                    <span class="separator">›</span>
+                    <a href="#">Flight search</a>
+                    <span class="separator">›</span>
+                    <a href="#">United Airlines</a>
+                    <span class="separator">›</span>
+                    <span class="current">FUP</span>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section — FUP Version -->
+    <section class="hero fup-hero">
+        <div class="container">
+            <div class="fup-hero-content">
+                <div class="fup-badge">AI-Powered</div>
+                <h1>Frequently Used Prompts</h1>
+                <p class="fup-hero-subtitle">Ask anything about travelling with Brussels Airlines & United Airlines. Questions are ranked by real demand — the most-asked prompts rise to the top.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mode Toggle Bar -->
+    <div class="mode-toggle-bar">
+        <div class="container">
+            <div class="mode-toggle-inner">
+                <div class="mode-info">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span>You are viewing the <strong>FUP</strong> (AI-powered) version</span>
+                </div>
+                <a href="index.html" class="mode-switch-btn">
+                    <span class="material-symbols-outlined">swap_horiz</span>
+                    Switch to traditional FAQ
+                </a>
+                <a href="admin.html" class="mode-switch-btn" style="margin-left:8px;background:#1e293b;">
+                    <span class="material-symbols-outlined">monitoring</span>
+                    Admin Analytics
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- FUP Main Content -->
+    <main class="fup-main">
+        <div class="container">
+
+            <!-- Prompts Panel -->
+            <div class="fup-prompts-panel">
+                <div class="fup-prompts-header">
+                    <h2><span class="material-symbols-outlined header-icon">bolt</span> What Travellers Are Asking Right Now</h2>
+                    <div class="fup-sort-controls">
+                        <button class="sort-btn active" data-sort="rank">
+                            <span class="material-symbols-outlined">trending_up</span> Trending
+                        </button>
+                        <button class="sort-btn" data-sort="recent">
+                            <span class="material-symbols-outlined">schedule</span> Recent
+                        </button>
+                        <button class="sort-btn" data-sort="alpha">
+                            <span class="material-symbols-outlined">sort_by_alpha</span> A-Z
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ask Anything Search Bar -->
+                <div class="fup-search-bar" id="fupSearchBar">
+                    <div class="fup-search-inner">
+                        <span class="material-symbols-outlined fup-search-icon">search</span>
+                        <input id="fupSearchInput" type="text" placeholder="Ask anything — type your question and we'll find the best answer..." autocomplete="off" />
+                        <button id="fupSearchBtn" class="fup-search-submit" aria-label="Search">
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </button>
+                    </div>
+                    <div id="fupSearchFeedback" class="fup-search-feedback"></div>
+                </div>
+
+                <!-- Category filter pills -->
+                <div class="fup-category-filters" id="categoryFilters">
+                    <button class="cat-pill active" data-category="all">All</button>
+                    <!-- dynamically generated -->
+                </div>
+
+                <!-- Prompt list container — answers render inline -->
+                <div class="fup-prompt-list" id="promptList">
+                    <!-- Prompts rendered by JS -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Ranking Info Panel -->
+    <div class="ranking-info-bar">
+        <div class="container">
+            <div class="ranking-info-inner">
+                <div class="ranking-formula">
+                    <span class="material-symbols-outlined">functions</span>
+                    <span><strong>Ranking formula:</strong> Total clicks × Daily relevance score</span>
+                </div>
+                <div class="ranking-stats" id="rankingStats">
+                    <span class="stat-item">
+                        <span class="material-symbols-outlined">touch_app</span>
+                        <span>Total signals: <strong id="totalSignals">0</strong></span>
+                    </span>
+                    <span class="stat-item">
+                        <span class="material-symbols-outlined">trending_up</span>
+                        <span>Active prompts: <strong id="activePrompts">0</strong></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3>About Us</h3>
+                    <ul>
+                        <li><a href="#">Our company</a></li>
+                        <li><a href="#">Lufthansa Group</a></li>
+                        <li><a href="#">Corporate services</a></li>
+                        <li><a href="#">Jobs</a></li>
+                        <li><a href="#">Press room</a></li>
+                        <li><a href="#">Destinations</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Most Visited Pages</h3>
+                    <ul>
+                        <li><a href="#">Check-in</a></li>
+                        <li><a href="#">My booking</a></li>
+                        <li><a href="#">Miles & More</a></li>
+                        <li><a href="#">Group bookings</a></li>
+                        <li><a href="#">Arrivals & departures</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Get In Touch With Us</h3>
+                    <ul>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">Subscribe to our newsletter</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Social Media</h3>
+                    <div class="social-links">
+                        <a href="#" title="YouTube"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg></a>
+                        <a href="#" title="Facebook"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg></a>
+                        <a href="#" title="Instagram"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+                        <a href="#" title="TikTok"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+                        <a href="#" title="LinkedIn"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/></svg></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-links">
+                    <a href="#">Imprint</a>
+                    <a href="#">Data protection</a>
+                    <a href="#">Legal notices</a>
+                    <a href="#">Accessibility statement</a>
+                    <a href="#">Payment methods</a>
+                </div>
+                <div class="footer-logos">
+                    <span class="partner-logo">Brussels Airlines</span>
+                    <span class="partner-logo">Member of Lufthansa Group</span>
+                    <span class="partner-logo">Star Alliance</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Chatbot Widget -->
+    <div id="chatbot-widget" class="chatbot-widget">
+        <!-- Toggle Button -->
+        <button id="chatbot-toggle" class="chatbot-toggle" aria-label="Open chat assistant">
+            <span class="chatbot-toggle-icon open-icon">
+                <span class="material-symbols-outlined">chat</span>
+            </span>
+            <span class="chatbot-toggle-icon close-icon">
+                <span class="material-symbols-outlined">close</span>
+            </span>
+            <span class="chatbot-pulse"></span>
+        </button>
+
+        <!-- Chat Panel -->
+        <div id="chatbot-panel" class="chatbot-panel">
+            <div class="chatbot-header">
+                <div class="chatbot-header-info">
+                    <div class="chatbot-avatar-header">
+                        <span class="material-symbols-outlined">smart_toy</span>
+                    </div>
+                    <div>
+                        <div class="chatbot-title">Brussels Airlines Assistant</div>
+                        <div class="chatbot-status"><span class="status-dot"></span> Online</div>
+                    </div>
+                </div>
+                <button id="chatbot-close" class="chatbot-close-btn" aria-label="Close chat">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div id="chatbot-messages" class="chatbot-messages">
+                <div class="chatbot-msg bot-msg">
+                    <div class="chatbot-msg-avatar">
+                        <span class="material-symbols-outlined">smart_toy</span>
+                    </div>
+                    <div class="chatbot-msg-bubble">
+                        Hi! I'm your Brussels Airlines assistant. Ask me anything about flights, baggage, check-in, bookings or travel policies.
+                    </div>
+                </div>
+            </div>
+            <div class="chatbot-suggestions" id="chatbot-suggestions">
+                <button class="chatbot-chip" data-msg="What's the baggage allowance?">Baggage allowance</button>
+                <button class="chatbot-chip" data-msg="How do I check in online?">Online check-in</button>
+                <button class="chatbot-chip" data-msg="Can I change my booking?">Change booking</button>
+            </div>
+            <div class="chatbot-input-area">
+                <input id="chatbot-input" type="text" placeholder="Type your question..." autocomplete="off" />
+                <button id="chatbot-send" class="chatbot-send-btn" aria-label="Send message">
+                    <span class="material-symbols-outlined">send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="fup.js"></script>
+    <script src="chatbot.js"></script>
+</body>
+</html>

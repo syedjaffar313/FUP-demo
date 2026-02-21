@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FUP Admin — Signal Analytics & Enhancement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #00256c;
+            --red: #d4213d;
+            --light-bg: #f5f6fa;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --green: #22c55e;
+            --amber: #f59e0b;
+            --blue: #3b82f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--light-bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ─── Top Bar ─── */
+        .topbar {
+            background: var(--navy);
+            color: #fff;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .topbar h1 { font-size: 20px; font-weight: 600; }
+        .topbar .subtitle { color: rgba(255,255,255,0.65); font-size: 14px; }
+        .topbar a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 14px;
+            padding: 6px 14px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .topbar a:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+        /* ─── Layout ─── */
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+        /* ─── KPI Cards ─── */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px 24px;
+            border: 1px solid var(--border);
+        }
+        .kpi-card .label {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .kpi-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+        .kpi-card .sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ─── Section ─── */
+        .section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .section h2 {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section h2 .badge {
+            background: var(--navy);
+            color: #fff;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        /* ─── Prompt Table ─── */
+        .prompt-table { width: 100%; border-collapse: collapse; }
+        .prompt-table th {
+            text-align: left;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 10px 12px;
+            border-bottom: 2px solid var(--border);
+        }
+        .prompt-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+        .prompt-table tr:hover { background: #f8fafc; }
+        .prompt-table .question { max-width: 340px; }
+        .prompt-table .category-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #eef2ff;
+            color: #4338ca;
+        }
+
+        /* ─── Click bar ─── */
+        .click-bar-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .click-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--blue), var(--navy));
+            min-width: 4px;
+            transition: width 0.5s ease;
+        }
+        .click-count {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+            min-width: 35px;
+        }
+
+        /* ─── Rank score ─── */
+        .rank-score {
+            font-weight: 700;
+            font-size: 15px;
+        }
+        .rank-high { color: var(--green); }
+        .rank-mid { color: var(--amber); }
+        .rank-low { color: var(--text-muted); }
+
+        /* ─── Relevance slider ─── */
+        .relevance-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .relevance-slider {
+            width: 80px;
+            accent-color: var(--navy);
+        }
+        .relevance-val {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+            min-width: 32px;
+        }
+
+        /* ─── Action buttons ─── */
+        .btn-sm {
+            padding: 4px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+        .btn-sm:hover { background: var(--light-bg); border-color: var(--navy); }
+        .btn-sm.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+        .btn-sm.primary:hover { background: #001a4d; }
+        .btn-sm.danger { color: var(--red); border-color: var(--red); }
+        .btn-sm.danger:hover { background: #fef2f2; }
+
+        /* ─── Signal timeline ─── */
+        .signal-timeline {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        .signal-event {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+        .signal-event:last-child { border-bottom: none; }
+        .signal-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .signal-dot.click { background: var(--blue); }
+        .signal-dot.expand { background: var(--green); }
+        .signal-dot.chat { background: var(--amber); }
+        .signal-time { color: var(--text-muted); min-width: 140px; }
+        .signal-source { font-weight: 600; }
+        .signal-question { color: var(--text-muted); }
+
+        /* ─── Enhancement panel ─── */
+        .enhancement-card {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+        }
+        .enhancement-card.warning {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+        .enhancement-card.info {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+        .enhancement-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .enhancement-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .enhancement-card .action-row {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        /* ─── Empty state ─── */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+        /* ─── Loading ─── */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+        .spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--border);
+            border-top-color: var(--navy);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ─── Toast ─── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--navy);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ─── Two-col layout ─── */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .prompt-table { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay" style="
+        position:fixed;inset:0;z-index:9999;
+        background:var(--navy);
+        display:flex;align-items:center;justify-content:center;
+    ">
+        <div style="
+            background:#fff;border-radius:12px;padding:40px 36px;
+            width:360px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,0.3);
+            text-align:center;
+        ">
+            <div style="font-size:28px;margin-bottom:4px;">🔒</div>
+            <h2 style="font-size:20px;color:var(--navy);margin-bottom:4px;">Admin Access</h2>
+            <p style="color:var(--text-muted);font-size:14px;margin-bottom:24px;">Enter your credentials to continue</p>
+            <div id="login-error" style="
+                display:none;color:#fff;background:var(--red);
+                padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:16px;
+            ">Invalid username or password</div>
+            <input id="login-user" type="text" placeholder="Username" style="
+                width:100%;padding:10px 14px;border:1px solid var(--border);
+                border-radius:8px;font-size:15px;font-family:inherit;
+                margin-bottom:12px;outline:none;
+            " />
+            <input id="login-pass" type="password" placeholder="Password" style="
+                width:100%;padding:10px 14px;border:1px solid var(--border);
+                border-radius:8px;font-size:15px;font-family:inherit;
+                margin-bottom:20px;outline:none;
+            " />
+            <button id="login-btn" style="
+                width:100%;padding:12px;background:var(--navy);color:#fff;
+                border:none;border-radius:8px;font-size:15px;font-weight:600;
+                cursor:pointer;font-family:inherit;transition:background 0.2s;
+            " onmouseover="this.style.background='#003a9e'" onmouseout="this.style.background='var(--navy)'">
+                Sign In
+            </button>
+        </div>
+    </div>
+    <script>
+    (function() {
+        const overlay = document.getElementById('login-overlay');
+        const btn = document.getElementById('login-btn');
+        const userInput = document.getElementById('login-user');
+        const passInput = document.getElementById('login-pass');
+        const errorMsg = document.getElementById('login-error');
+
+        // Check if already authenticated this session
+        if (sessionStorage.getItem('fup_admin_auth') === 'true') {
+            overlay.style.display = 'none';
+        }
+
+        // Demo credentials — this is a public demo project
+        function attemptLogin() {
+            const u = userInput.value.trim();
+            const p = passInput.value;
+            if (u === 'syedjaffar313' && p === 'String@121314') {
+                sessionStorage.setItem('fup_admin_auth', 'true');
+                overlay.style.display = 'none';
+            } else {
+                errorMsg.style.display = 'block';
+                passInput.value = '';
+                passInput.focus();
+            }
+        }
+
+        btn.addEventListener('click', attemptLogin);
+        passInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') attemptLogin(); });
+        userInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') passInput.focus(); });
+        userInput.focus();
+    })();
+    </script>
+
+    <!-- Top Bar -->
+    <div class="topbar">
+        <div>
+            <h1>FUP Admin — Signal Analytics</h1>
+            <div class="subtitle">Monitor clicks, rankings & enhancement opportunities</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <a href="fup.html">← FUP Page</a>
+            <a href="index.html">FAQ Page</a>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- KPI Cards -->
+        <div class="kpi-row" id="kpi-row">
+            <div class="kpi-card">
+                <div class="label">Total Prompts</div>
+                <div class="value" id="kpi-prompts">—</div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">Total Signals (Clicks)</div>
+                <div class="value" id="kpi-signals">—</div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">Top Question</div>
+                <div class="value" id="kpi-top" style="font-size:16px;line-height:1.4;">—</div>
+            </div>
+            <div class="kpi-card">
+                <div class="label">Categories</div>
+                <div class="value" id="kpi-cats">—</div>
+            </div>
+        </div>
+
+        <!-- Enhancement Suggestions -->
+        <div class="section" id="enhancements-section">
+            <h2>🚀 Enhancement Recommendations <span class="badge" id="enh-count">0</span></h2>
+            <div id="enhancements-list">
+                <div class="loading"><div class="spinner"></div><br>Analyzing signals…</div>
+            </div>
+        </div>
+
+        <!-- Prompt Rankings Table -->
+        <div class="section">
+            <h2>📊 Prompt Rankings & Signals</h2>
+            <table class="prompt-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Question</th>
+                        <th>Category</th>
+                        <th>Clicks</th>
+                        <th>Relevance</th>
+                        <th>Rank Score</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="prompts-body">
+                    <tr><td colspan="7" class="loading"><div class="spinner"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Bottom: Signal Timeline + Category Breakdown -->
+        <div class="two-col">
+            <div class="section">
+                <h2>🕐 Recent Signal Activity</h2>
+                <div class="signal-timeline" id="signal-timeline">
+                    <div class="loading"><div class="spinner"></div></div>
+                </div>
+            </div>
+            <div class="section">
+                <h2>📂 Signals by Category</h2>
+                <div id="category-breakdown"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+    (function () {
+        const API = 'http://localhost:8000/api';
+
+        let allPrompts = [];
+        let maxClicks = 1;
+
+        // ─── Helpers ───
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        function rankClass(score) {
+            if (score >= 30) return 'rank-high';
+            if (score >= 10) return 'rank-mid';
+            return 'rank-low';
+        }
+
+        function formatTime(ts) {
+            if (!ts) return '—';
+            const d = new Date(ts);
+            return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) +
+                   ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // ─── Load KPIs ───
+        async function loadKPIs() {
+            try {
+                const r = await fetch(`${API}/prompts/meta/analytics`);
+                const data = await r.json();
+                document.getElementById('kpi-prompts').textContent = data.total_prompts;
+                document.getElementById('kpi-signals').textContent = data.total_signals.toLocaleString();
+                document.getElementById('kpi-top').textContent = data.top_prompt || '—';
+                document.getElementById('kpi-cats').textContent = data.categories.length;
+            } catch (e) {
+                console.error('KPI load failed:', e);
+            }
+        }
+
+        // ─── Load Prompts Table ───
+        async function loadPrompts() {
+            try {
+                const r = await fetch(`${API}/prompts/`);
+                allPrompts = await r.json();
+                maxClicks = Math.max(1, ...allPrompts.map(p => p.clicks));
+                renderTable();
+                generateEnhancements();
+                renderCategoryBreakdown();
+            } catch (e) {
+                document.getElementById('prompts-body').innerHTML =
+                    '<tr><td colspan="7" class="empty-state">Failed to load prompts. Is the backend running?</td></tr>';
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('prompts-body');
+            tbody.innerHTML = allPrompts.map((p, i) => `
+                <tr data-id="${p.id}">
+                    <td style="font-weight:600;color:var(--text-muted);">${i + 1}</td>
+                    <td class="question">${p.question}</td>
+                    <td><span class="category-tag">${p.category}</span></td>
+                    <td>
+                        <div class="click-bar-container">
+                            <div class="click-bar" style="width:${(p.clicks / maxClicks) * 100}px;"></div>
+                            <span class="click-count">${p.clicks}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="relevance-control">
+                            <input type="range" class="relevance-slider" min="0" max="100" value="${Math.round(p.daily_relevance * 100)}"
+                                   onchange="window.updateRelevance('${p.id}', this.value, this)" />
+                            <span class="relevance-val">${p.daily_relevance.toFixed(2)}</span>
+                        </div>
+                    </td>
+                    <td><span class="rank-score ${rankClass(p.rank_score)}">${p.rank_score.toFixed(1)}</span></td>
+                    <td>
+                        <button class="btn-sm" onclick="window.viewSignals('${p.id}')">Signals</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ─── Update Relevance ───
+        window.updateRelevance = async function(promptId, val, slider) {
+            const newRel = parseInt(val) / 100;
+            const label = slider.nextElementSibling;
+            label.textContent = newRel.toFixed(2);
+            try {
+                const r = await fetch(`${API}/prompts/${promptId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ daily_relevance: newRel }),
+                });
+                if (r.ok) {
+                    toast(`Relevance updated to ${newRel.toFixed(2)}`);
+                    // Refresh data
+                    loadPrompts();
+                    loadKPIs();
+                }
+            } catch (e) {
+                toast('Failed to update relevance');
+            }
+        };
+
+        // ─── View Signals for a Prompt ───
+        window.viewSignals = async function(promptId) {
+            const timeline = document.getElementById('signal-timeline');
+            timeline.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            try {
+                const r = await fetch(`${API}/signals/${promptId}`);
+                const data = await r.json();
+                const prompt = allPrompts.find(p => p.id === promptId);
+                const qText = prompt ? prompt.question : promptId;
+
+                if (data.signals && data.signals.length > 0) {
+                    timeline.innerHTML = `<div style="margin-bottom:10px;font-size:13px;color:var(--text-muted);">
+                        Showing ${data.count} signal(s) for: <strong>${qText}</strong></div>` +
+                        data.signals.map(s => `
+                            <div class="signal-event">
+                                <div class="signal-dot ${s.source}"></div>
+                                <span class="signal-time">${formatTime(s.timestamp)}</span>
+                                <span class="signal-source">${s.source}</span>
+                            </div>
+                        `).join('');
+                } else {
+                    timeline.innerHTML = `<div class="empty-state">No signals recorded yet for this prompt.</div>`;
+                }
+            } catch (e) {
+                timeline.innerHTML = '<div class="empty-state">Failed to load signals.</div>';
+            }
+        };
+
+        // ─── Enhancement Recommendations ───
+        function generateEnhancements() {
+            const el = document.getElementById('enhancements-list');
+            const suggestions = [];
+
+            // 1. High clicks but low relevance — popular but deprioritized
+            const underBoosted = allPrompts.filter(p => p.clicks >= 20 && p.daily_relevance < 0.5);
+            if (underBoosted.length > 0) {
+                suggestions.push({
+                    type: 'warning',
+                    title: `${underBoosted.length} popular prompt(s) have low relevance`,
+                    text: `These prompts get many clicks but their relevance score is below 0.5 — they might be hidden from users. Consider boosting: ${underBoosted.map(p => '"' + p.question.substring(0,50) + '…"').join(', ')}`,
+                    action: 'Boost to 1.0',
+                    prompts: underBoosted,
+                    newRelevance: 1.0,
+                });
+            }
+
+            // 2. Low clicks — might need better wording or removal
+            const lowEngagement = allPrompts.filter(p => p.clicks <= 5);
+            if (lowEngagement.length > 0) {
+                suggestions.push({
+                    type: 'info',
+                    title: `${lowEngagement.length} prompt(s) with very low engagement (≤5 clicks)`,
+                    text: `These prompts aren't getting much attention. Consider rewriting them to be clearer, merging with similar prompts, or removing: ${lowEngagement.map(p => '"' + p.question.substring(0,50) + '"').join(', ')}`,
+                });
+            }
+
+            // 3. Top performers — keep and expand
+            const top3 = [...allPrompts].sort((a,b) => b.rank_score - a.rank_score).slice(0, 3);
+            suggestions.push({
+                type: 'success',
+                title: `Top 3 performing prompts`,
+                text: `These are your highest-ranked questions. Consider adding more follow-ups or creating related prompts: ${top3.map((p,i) => `${i+1}. "${p.question.substring(0,50)}" (score: ${p.rank_score.toFixed(1)})`).join(', ')}`,
+            });
+
+            // 4. Category imbalance
+            const catCounts = {};
+            allPrompts.forEach(p => { catCounts[p.category] = (catCounts[p.category] || 0) + 1; });
+            const catEntries = Object.entries(catCounts).sort((a,b) => a[1] - b[1]);
+            const weakCats = catEntries.filter(([,c]) => c <= 1);
+            if (weakCats.length > 0) {
+                suggestions.push({
+                    type: 'warning',
+                    title: `${weakCats.length} categories with only 1 prompt`,
+                    text: `Categories with very few prompts may not give users enough answers. Add more prompts in: ${weakCats.map(([c]) => c).join(', ')}`,
+                });
+            }
+
+            // 5. Stale prompts — old & no recent signals
+            const stalePrompts = allPrompts.filter(p => {
+                const created = new Date(p.created_at);
+                const daysSinceCreation = (Date.now() - created.getTime()) / (1000 * 60 * 60 * 24);
+                return daysSinceCreation > 30 && p.clicks < 10;
+            });
+            if (stalePrompts.length > 0) {
+                suggestions.push({
+                    type: 'info',
+                    title: `${stalePrompts.length} potentially stale prompt(s)`,
+                    text: `These were created over 30 days ago with fewer than 10 clicks. Review if they're still relevant.`,
+                });
+            }
+
+            document.getElementById('enh-count').textContent = suggestions.length;
+
+            if (suggestions.length === 0) {
+                el.innerHTML = '<div class="empty-state">No enhancement suggestions right now — everything looks healthy!</div>';
+                return;
+            }
+
+            el.innerHTML = suggestions.map((s, i) => `
+                <div class="enhancement-card ${s.type === 'warning' ? 'warning' : s.type === 'info' ? 'info' : ''}">
+                    <h3>${s.title}</h3>
+                    <p>${s.text}</p>
+                    ${s.action ? `<div class="action-row">
+                        <button class="btn-sm primary" onclick="window.applyEnhancement(${i})">
+                            ${s.action}
+                        </button>
+                    </div>` : ''}
+                </div>
+            `).join('');
+
+            // Store suggestions for apply
+            window._enhancements = suggestions;
+        }
+
+        window.applyEnhancement = async function (idx) {
+            const enh = window._enhancements[idx];
+            if (!enh || !enh.prompts) return;
+
+            for (const p of enh.prompts) {
+                try {
+                    await fetch(`${API}/prompts/${p.id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ daily_relevance: enh.newRelevance }),
+                    });
+                } catch (e) {}
+            }
+            toast(`Updated ${enh.prompts.length} prompt(s)`);
+            loadPrompts();
+            loadKPIs();
+        };
+
+        // ─── Category Breakdown ───
+        function renderCategoryBreakdown() {
+            const catData = {};
+            allPrompts.forEach(p => {
+                if (!catData[p.category]) catData[p.category] = { count: 0, clicks: 0, avgRank: 0 };
+                catData[p.category].count++;
+                catData[p.category].clicks += p.clicks;
+                catData[p.category].avgRank += p.rank_score;
+            });
+            Object.keys(catData).forEach(k => {
+                catData[k].avgRank = catData[k].avgRank / catData[k].count;
+            });
+
+            const maxCatClicks = Math.max(1, ...Object.values(catData).map(d => d.clicks));
+            const sorted = Object.entries(catData).sort((a, b) => b[1].clicks - a[1].clicks);
+
+            document.getElementById('category-breakdown').innerHTML = sorted.map(([cat, data]) => `
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+                    <span class="category-tag" style="min-width:140px;text-align:center;">${cat}</span>
+                    <div class="click-bar-container" style="flex:1;">
+                        <div class="click-bar" style="width:${(data.clicks / maxCatClicks) * 100}%;max-width:200px;"></div>
+                        <span class="click-count">${data.clicks}</span>
+                    </div>
+                    <span style="font-size:12px;color:var(--text-muted);">${data.count} prompts · avg rank ${data.avgRank.toFixed(1)}</span>
+                </div>
+            `).join('');
+        }
+
+        // ─── Load All Recent Signals ───
+        async function loadRecentSignals() {
+            // Load signals for top 5 prompts by clicks
+            const timeline = document.getElementById('signal-timeline');
+            const topPrompts = [...allPrompts].sort((a,b) => b.clicks - a.clicks).slice(0, 5);
+            let allSignals = [];
+
+            for (const p of topPrompts) {
+                try {
+                    const r = await fetch(`${API}/signals/${p.id}`);
+                    const data = await r.json();
+                    if (data.signals) {
+                        data.signals.forEach(s => {
+                            s._question = p.question;
+                        });
+                        allSignals.push(...data.signals);
+                    }
+                } catch (e) {}
+            }
+
+            allSignals.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            const recent = allSignals.slice(0, 20);
+
+            if (recent.length === 0) {
+                timeline.innerHTML = '<div class="empty-state"><div class="icon">📭</div>No signal events recorded yet.<br>Click on prompts in the FUP page to generate signals.</div>';
+                return;
+            }
+
+            timeline.innerHTML = recent.map(s => `
+                <div class="signal-event">
+                    <div class="signal-dot ${s.source}"></div>
+                    <span class="signal-time">${formatTime(s.timestamp)}</span>
+                    <span class="signal-source">${s.source}</span>
+                    <span class="signal-question">${(s._question || '').substring(0, 50)}</span>
+                </div>
+            `).join('');
+        }
+
+        // ─── Init ───
+        async function init() {
+            await loadKPIs();
+            await loadPrompts();
+            await loadRecentSignals();
+
+            // Auto-refresh every 30 seconds
+            setInterval(() => {
+                loadKPIs();
+                loadPrompts();
+                loadRecentSignals();
+            }, 30000);
+        }
+
+        init();
+    })();
+    </script>
+</body>
+</html>

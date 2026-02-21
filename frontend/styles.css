@@ -1,0 +1,517 @@
+/* ========================================
+   Brussels Airlines FAQ - Demo Website
+   ======================================== */
+
+/* -- Reset & Base -- */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
+    color: #1a1a2e;
+    background: #ffffff;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+ul {
+    list-style: none;
+}
+
+img {
+    max-width: 100%;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* ========================================
+   Header
+   ======================================== */
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.header-top {
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+}
+
+/* Logo */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #00256c;
+    letter-spacing: -0.5px;
+}
+
+.logo-dot {
+    color: #d4213d;
+    font-size: 0.6rem;
+    margin-left: 2px;
+}
+
+/* Navigation */
+.main-nav {
+    display: flex;
+    gap: 32px;
+}
+
+.main-nav a {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #1a1a2e;
+    padding: 8px 0;
+    position: relative;
+    transition: color 0.2s;
+}
+
+.main-nav a:hover {
+    color: #00256c;
+}
+
+.main-nav a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: #d4213d;
+    transition: width 0.25s ease;
+}
+
+.main-nav a:hover::after {
+    width: 100%;
+}
+
+/* Header Actions */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: background 0.2s;
+    color: #1a1a2e;
+}
+
+.btn-icon:hover {
+    background: #f0f0f5;
+}
+
+.btn-login {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 2px solid #00256c;
+    color: #00256c;
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.btn-login:hover {
+    background: #00256c;
+    color: #ffffff;
+}
+
+.btn-login .material-symbols-outlined {
+    font-size: 1.2rem;
+}
+
+/* Breadcrumb */
+.breadcrumb-bar {
+    background: #f8f8fb;
+    border-bottom: 1px solid #e8e8e8;
+    padding: 12px 0;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.breadcrumb a {
+    color: #00256c;
+    transition: color 0.2s;
+}
+
+.breadcrumb a:hover {
+    color: #d4213d;
+    text-decoration: underline;
+}
+
+.breadcrumb .separator {
+    color: #999;
+}
+
+.breadcrumb .current {
+    color: #666;
+    font-weight: 500;
+}
+
+/* ========================================
+   Hero Section
+   ======================================== */
+.hero {
+    background: linear-gradient(135deg, #00256c 0%, #003d99 50%, #0055b8 100%);
+    padding: 64px 0;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(212,33,61,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.hero h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    max-width: 800px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ========================================
+   FAQ Main Content
+   ======================================== */
+.faq-main {
+    padding: 48px 0 80px;
+}
+
+/* Category */
+.faq-category {
+    margin-bottom: 48px;
+}
+
+.faq-category:last-child {
+    margin-bottom: 0;
+}
+
+.category-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #00256c;
+    padding-bottom: 16px;
+    border-bottom: 3px solid #d4213d;
+    margin-bottom: 8px;
+}
+
+/* FAQ List */
+.faq-list {
+    border-bottom: 1px solid #e0e0e0;
+}
+
+/* FAQ Item */
+.faq-item {
+    border-top: 1px solid #e0e0e0;
+}
+
+.faq-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 20px 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: #1a1a2e;
+    gap: 16px;
+    transition: color 0.2s, background 0.2s;
+}
+
+.faq-question:hover {
+    color: #00256c;
+    background: #f8f9fc;
+}
+
+.faq-arrow {
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+    color: #00256c;
+    font-size: 1.5rem;
+}
+
+.faq-item.active .faq-arrow {
+    transform: rotate(180deg);
+}
+
+.faq-item.active .faq-question {
+    color: #00256c;
+    font-weight: 600;
+}
+
+/* FAQ Answer */
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s ease;
+    padding: 0 8px;
+}
+
+.faq-item.active .faq-answer {
+    max-height: 600px;
+    padding: 0 8px 24px;
+}
+
+.faq-answer p {
+    font-size: 0.95rem;
+    color: #444;
+    margin-bottom: 12px;
+    line-height: 1.7;
+}
+
+.faq-answer p:last-child {
+    margin-bottom: 0;
+}
+
+.faq-answer ul {
+    margin: 8px 0 16px 24px;
+    list-style: disc;
+}
+
+.faq-answer li {
+    font-size: 0.95rem;
+    color: #444;
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+
+.faq-answer strong {
+    color: #1a1a2e;
+}
+
+/* ========================================
+   Footer
+   ======================================== */
+.footer {
+    background: #00256c;
+    color: #ffffff;
+    padding: 56px 0 0;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.footer-col h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    color: #ffffff;
+}
+
+.footer-col ul li {
+    margin-bottom: 10px;
+}
+
+.footer-col ul li a {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    transition: color 0.2s;
+}
+
+.footer-col ul li a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.social-links {
+    display: flex;
+    gap: 12px;
+}
+
+.social-links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    color: #ffffff;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.social-links a:hover {
+    background: rgba(255,255,255,0.25);
+    transform: translateY(-2px);
+}
+
+.social-links svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Footer Bottom */
+.footer-bottom {
+    padding: 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.footer-links a {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.65);
+    transition: color 0.2s;
+}
+
+.footer-links a:hover {
+    color: #ffffff;
+}
+
+.footer-logos {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.partner-logo {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+@media (max-width: 992px) {
+    .main-nav {
+        display: none;
+    }
+
+    .hero h1 {
+        font-size: 1.6rem;
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .header-inner {
+        height: 60px;
+    }
+
+    .hero {
+        padding: 40px 0;
+    }
+
+    .hero h1 {
+        font-size: 1.35rem;
+    }
+
+    .category-title {
+        font-size: 1.25rem;
+    }
+
+    .faq-question {
+        font-size: 0.95rem;
+        padding: 16px 4px;
+    }
+
+    .faq-main {
+        padding: 32px 0 60px;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-links {
+        gap: 16px;
+    }
+}
