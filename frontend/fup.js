@@ -10,7 +10,9 @@
     // ----------------------------------------------------------
     // 1. CONFIG
     // ----------------------------------------------------------
-    const API_BASE = 'http://localhost:8000/api';   // FastAPI backend
+    const API_BASE = window.location.hostname === 'localhost'
+        ? 'http://localhost:8000/api'
+        : '/api';   // Use relative path when deployed
     const USE_BACKEND = true;  // Toggle: true = live API, false = local seed data
 
     // ----------------------------------------------------------
@@ -530,9 +532,22 @@
         requestAnimationFrame(async () => {
             const body = $('.inline-answer-body', answerWrap);
 
-            let answerText = await api.getAIAnswer(p.id, p.question);
-            if (!answerText) answerText = p.answer;
-            typewriterEffect(body, answerText, 8);
+            // Show the cached/seed answer INSTANTLY — no waiting for AI
+            const seedAnswer = p.answer;
+            if (seedAnswer) {
+                typewriterEffect(body, seedAnswer, 8);
+            }
+
+            // Optionally upgrade with a fresh AI answer in the background
+            if (USE_BACKEND) {
+                api.getAIAnswer(p.id, p.question).then(aiAnswer => {
+                    if (aiAnswer && aiAnswer !== seedAnswer) {
+                        // Only replace if the AI returned something different & better
+                        body.innerHTML = '';
+                        typewriterEffect(body, aiAnswer, 8);
+                    }
+                });
+            }
 
             $('.expand-btn', answerWrap).addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -827,8 +842,16 @@
     // 16. INIT
     // ----------------------------------------------------------
     document.addEventListener('DOMContentLoaded', async () => {
-        // Try loading from backend first
-        const backendData = await api.fetchPrompts();
+        // Try loading from backend — retry up to 3 times on failure
+        // (Azure App Service cold start can cause the first request to fail)
+        let backendData = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            backendData = await api.fetchPrompts();
+            if (backendData && backendData.length > 0) break;
+            console.warn(`Backend fetch attempt ${attempt}/3 returned no data, retrying...`);
+            await new Promise(r => setTimeout(r, 1500 * attempt)); // 1.5s, 3s, 4.5s
+        }
+
         if (backendData && backendData.length > 0) {
             prompts = backendData;
             console.info(`Loaded ${prompts.length} prompts from backend API`);
