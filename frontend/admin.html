@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FUP Admin — Signal Analytics & Enhancement</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
@@ -326,11 +327,11 @@
 </head>
 <body>
 
-    <!-- Login Overlay -->
+    <!-- Login Overlay (DISABLED) -->
     <div id="login-overlay" style="
         position:fixed;inset:0;z-index:9999;
         background:var(--navy);
-        display:flex;align-items:center;justify-content:center;
+        display:none;
     ">
         <div style="
             background:#fff;border-radius:12px;padding:40px 36px;
@@ -376,17 +377,29 @@
             overlay.style.display = 'none';
         }
 
-        // Demo credentials — this is a public demo project
-        function attemptLogin() {
+        // Authenticate via backend API key validation
+        async function attemptLogin() {
             const u = userInput.value.trim();
             const p = passInput.value;
-            if (u === 'syedjaffar313' && p === 'String@121314') {
-                sessionStorage.setItem('fup_admin_auth', 'true');
-                overlay.style.display = 'none';
-            } else {
+            try {
+                const r = await fetch(`${window.location.hostname === 'localhost' ? 'http://localhost:8000/api' : '/api'}/admin/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+                if (r.ok) {
+                    const data = await r.json();
+                    sessionStorage.setItem('fup_admin_auth', 'true');
+                    sessionStorage.setItem('fup_admin_key', data.token);
+                    overlay.style.display = 'none';
+                } else {
+                    errorMsg.style.display = 'block';
+                    passInput.value = '';
+                    passInput.focus();
+                }
+            } catch (e) {
+                errorMsg.textContent = 'Server unreachable. Is the backend running?';
                 errorMsg.style.display = 'block';
-                passInput.value = '';
-                passInput.focus();
             }
         }
 
@@ -480,12 +493,25 @@
 
     <script>
     (function () {
-        const API = 'http://localhost:8000/api';
+        const API = window.location.hostname === 'localhost'
+            ? 'http://localhost:8000/api'
+            : '/api';
 
         let allPrompts = [];
         let maxClicks = 1;
 
         // ─── Helpers ───
+        function getAdminKey() {
+            return sessionStorage.getItem('fup_admin_key') || '';
+        }
+
+        function adminHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'X-Admin-Key': getAdminKey(),
+            };
+        }
+
         function toast(msg) {
             const el = document.getElementById('toast');
             el.textContent = msg;
@@ -535,13 +561,20 @@
             }
         }
 
+        // ─── HTML escape helper (prevent XSS) ───
+        function escHtml(str) {
+            const d = document.createElement('div');
+            d.textContent = str == null ? '' : String(str);
+            return d.innerHTML;
+        }
+
         function renderTable() {
             const tbody = document.getElementById('prompts-body');
             tbody.innerHTML = allPrompts.map((p, i) => `
-                <tr data-id="${p.id}">
+                <tr data-id="${escHtml(p.id)}">
                     <td style="font-weight:600;color:var(--text-muted);">${i + 1}</td>
-                    <td class="question">${p.question}</td>
-                    <td><span class="category-tag">${p.category}</span></td>
+                    <td class="question">${escHtml(p.question)}</td>
+                    <td><span class="category-tag">${escHtml(p.category)}</span></td>
                     <td>
                         <div class="click-bar-container">
                             <div class="click-bar" style="width:${(p.clicks / maxClicks) * 100}px;"></div>
@@ -571,7 +604,7 @@
             try {
                 const r = await fetch(`${API}/prompts/${promptId}`, {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: adminHeaders(),
                     body: JSON.stringify({ daily_relevance: newRel }),
                 });
                 if (r.ok) {
