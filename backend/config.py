@@ -23,7 +23,15 @@ class Settings(BaseSettings):
 
     # ── App ──
     app_env: str = "development"
-    cors_origins: str = "http://localhost:8080,http://localhost:3000"
+    cors_origins: str = "http://localhost:8080,http://localhost:3000,http://localhost:8000"
+
+    # ── Admin ──
+    admin_username: str = "admin"
+    admin_password: str = ""      # Set via ADMIN_PASSWORD env var
+    admin_api_key: str = ""       # Set via ADMIN_API_KEY env var (for API calls)
+
+    # ── Site access gate ──
+    site_password_enabled: bool = False   # Require password to access the site
 
     class Config:
         env_file = ".env"
