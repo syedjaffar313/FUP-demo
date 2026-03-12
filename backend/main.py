@@ -6,17 +6,16 @@
 import dns_fix
 dns_fix.check_and_apply()
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, RedirectResponse
 from slowapi.errors import RateLimitExceeded
 from config import get_settings
 from routes import prompts, signals, chat, admin
+from routes.admin import require_admin
 import logging
 import os
-import secrets
-import base64
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -93,24 +92,20 @@ async def health():
     return {"status": "ok", "service": "FUP Backend"}
 
 
-# ── Debug / diagnostic endpoint (returns Cosmos DB status) ──
+# ── Debug / diagnostic endpoint (admin-only) ──
 @app.get("/api/debug/db")
-async def debug_db():
-    """Returns Cosmos DB connection status and prompt count for debugging."""
-    import traceback
-    result = {"cosmos_endpoint": settings.cosmos_endpoint, "cosmos_database": settings.cosmos_database}
+async def debug_db(_=Depends(require_admin)):
+    """Returns Cosmos DB connection status and prompt count for debugging. Admin-only."""
+    result = {"cosmos_database": settings.cosmos_database}
     try:
         from services.db_service import get_db
         db = get_db()
         items = db.get_all_prompts()
         result["status"] = "connected"
         result["prompt_count"] = len(items)
-        if items:
-            result["sample_prompt"] = items[0].get("question", "")
     except Exception as e:
         result["status"] = "error"
         result["error"] = str(e)
-        result["traceback"] = traceback.format_exc()
     return result
 
 

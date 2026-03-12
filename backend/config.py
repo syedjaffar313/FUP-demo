@@ -22,8 +22,8 @@ class Settings(BaseSettings):
     azure_openai_use_ad_auth: bool = False
 
     # ── App ──
-    app_env: str = "development"
-    cors_origins: str = "http://localhost:8080,http://localhost:3000,http://localhost:8000"
+    app_env: str = "production"
+    cors_origins: str = "http://localhost:8080,http://localhost:3000,http://localhost:8000,https://fup-demo-website.azurewebsites.net"
 
     # ── Admin ──
     admin_username: str = "admin"

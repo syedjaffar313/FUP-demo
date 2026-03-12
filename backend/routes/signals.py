@@ -2,16 +2,21 @@
 # /api/signals — Click signal tracking
 # ============================================================
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from models.prompt import Signal, SignalCreate
 from services.db_service import get_db
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+
+limiter = Limiter(key_func=get_remote_address)
 
 router = APIRouter(prefix="/api/signals", tags=["Signals"])
 
 
 # ── POST /api/signals/{prompt_id} ──
 @router.post("/{prompt_id}", status_code=201)
-async def record_signal(prompt_id: str, body: SignalCreate = SignalCreate()):
+@limiter.limit("120/minute")
+async def record_signal(request: Request, prompt_id: str, body: SignalCreate = SignalCreate()):
     """
     Record a +1 signal for a prompt.
     Increments the click counter AND stores an analytics event.

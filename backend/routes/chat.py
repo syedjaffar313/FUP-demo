@@ -2,20 +2,24 @@
 # /api/chat — AI answer generation + follow-up chat
 # ============================================================
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from models.prompt import ChatRequest, ChatResponse, ChatBotRequest, ChatBotResponse
 from services.db_service import get_db
 from services.ai_service import get_ai
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 import logging
 
 logger = logging.getLogger(__name__)
+limiter = Limiter(key_func=get_remote_address)
 
 router = APIRouter(prefix="/api/chat", tags=["Chat"])
 
 
 # ── POST /api/chat/answer ──
 @router.post("/answer", response_model=ChatResponse)
-async def generate_answer(body: ChatRequest):
+@limiter.limit("60/minute")
+async def generate_answer(request: Request, body: ChatRequest):
     """
     Generate an AI-powered answer for a prompt.
     Called when a user clicks a prompt to get a fresh AI answer.
@@ -36,7 +40,8 @@ async def generate_answer(body: ChatRequest):
 
 # ── POST /api/chat/followup ──
 @router.post("/followup", response_model=ChatResponse)
-async def chat_followup(body: ChatRequest):
+@limiter.limit("60/minute")
+async def chat_followup(request: Request, body: ChatRequest):
     """
     Handle a follow-up question in the expand/chat mode.
     Uses the original prompt context for coherent conversation.
@@ -58,7 +63,8 @@ async def chat_followup(body: ChatRequest):
 
 # ── POST /api/chat/bot ── (Floating chatbot — free-form, searches DB)
 @router.post("/bot", response_model=ChatBotResponse)
-async def chatbot(body: ChatBotRequest):
+@limiter.limit("60/minute")
+async def chatbot(request: Request, body: ChatBotRequest):
     """
     General-purpose chatbot that searches the prompt database for
     relevant context and generates a conversational AI answer.
@@ -101,9 +107,9 @@ async def chatbot(body: ChatBotRequest):
         )}
     ]
 
-    # Append conversation history (last 10 messages)
+    # Append conversation history (last 10 messages, roles already validated by Pydantic)
     for msg in body.history[-10:]:
-        messages.append({"role": msg.get("role", "user"), "content": msg.get("content", "")})
+        messages.append({"role": msg.role, "content": msg.content})
 
     messages.append({"role": "user", "content": body.message})
 
