@@ -34,17 +34,7 @@ jobs:
           cp startup.sh deploy-staging/
 
           echo "=== Deployment package contents ==="
-          find deploy-staging -type f | head -40
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
-        run: |
-          cd deploy-staging
-          pip install -r requirements.txt
+          find deploy-staging -type f | sort
 
       - name: Create deployment zip
         run: |
@@ -52,9 +42,20 @@ jobs:
           zip -r ../deploy.zip . -x '__pycache__/*' '*.pyc'
           echo "Zip size: $(du -h ../deploy.zip | cut -f1)"
 
-      - name: Deploy to Azure App Service
-        uses: azure/webapps-deploy@v3
-        with:
-          app-name: fup-demo-app
-          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          package: deploy.zip
+      - name: Deploy to Azure via Kudu zipdeploy
+        run: |
+          curl -s -w "\nHTTP Status: %{http_code}\n" \
+            -X POST \
+            -u "${{ secrets.AZURE_DEPLOY_USERNAME }}:${{ secrets.AZURE_DEPLOY_PASSWORD }}" \
+            -H "Content-Type: application/zip" \
+            --data-binary @deploy.zip \
+            "https://fup-demo-app.scm.azurewebsites.net/api/zipdeploy?isAsync=false"
+
+      - name: Verify deployment
+        run: |
+          sleep 15
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://fup-demo-app.azurewebsites.net/api/health)
+          echo "Health check status: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "::warning::Health check returned $STATUS"
+          fi
