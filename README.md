@@ -4,6 +4,8 @@ A full-stack demo of **Frequently Used Prompts (FUP)** — an AI-powered alterna
 
 Built as a Brussels Airlines FAQ clone to demonstrate the concept.
 
+**Live:** https://fup-demo-app.azurewebsites.net
+
 ---
 
 ## What This Does
@@ -23,34 +25,68 @@ Built as a Brussels Airlines FAQ clone to demonstrate the concept.
 ## Architecture
 
 ```
-frontend/               # Plain HTML/CSS/JS (no frameworks)
-├── fup.html            # Main FUP page with inline AI answers
-├── fup.js              # Ranking engine, search, signals, AI integration
-├── fup.css             # All FUP + chatbot styles
-├── chatbot.js          # Floating chatbot widget logic
-├── index.html          # Traditional FAQ page (for comparison)
-├── styles.css          # Base shared styles
-├── script.js           # Traditional FAQ accordion logic
-└── admin.html          # Admin analytics dashboard
+frontend/                  # Plain HTML/CSS/JS (no frameworks)
+├── fup.html               # Main FUP page with inline AI answers
+├── fup.js                 # Ranking engine, search, signals, AI integration
+├── fup.css                # All FUP + chatbot styles
+├── chatbot.js             # Floating chatbot widget logic
+├── index.html             # Traditional FAQ page (for comparison)
+├── styles.css             # Base shared styles
+├── script.js              # Traditional FAQ accordion logic
+└── admin.html             # Admin analytics dashboard
 
-backend/                # Python FastAPI
-├── main.py             # App entry point, CORS, route mounting
-├── config.py           # Settings from environment variables
-├── bulk_import.py      # Script to import 300 FAQs into Cosmos DB
-├── seed_data.py        # Local seed data (10 prompts for offline dev)
-├── requirements.txt    # Python dependencies
-├── .env.example        # Environment variable template
+backend/                   # Python FastAPI
+├── main.py                # App entry point, CORS, middleware, route mounting
+├── config.py              # Pydantic settings from environment variables
+├── dns_fix.py             # DNS override for corporate networks
+├── bulk_import.py         # Script to import 300 FAQs into Cosmos DB
+├── seed_data.py           # Local seed data (10 prompts for offline dev)
+├── requirements.txt       # Python dependencies
 ├── models/
-│   └── prompt.py       # Pydantic models (Prompt, Signal, ChatBot, etc.)
+│   └── prompt.py          # Pydantic models (Prompt, Signal, ChatBot, etc.)
 ├── routes/
-│   ├── prompts.py      # CRUD + stats endpoints for prompts
-│   ├── signals.py      # Signal recording endpoint
-│   └── chat.py         # AI answer, follow-up, and chatbot endpoints
+│   ├── prompts.py         # CRUD + stats endpoints for prompts
+│   ├── signals.py         # Signal recording endpoint
+│   ├── chat.py            # AI answer, follow-up, and chatbot endpoints
+│   └── admin.py           # Admin authentication and session management
 └── services/
-    ├── ai_service.py   # Azure OpenAI GPT-4o wrapper
-    ├── db_service.py   # Azure Cosmos DB NoSQL operations
-    └── ranking.py      # Ranking formula: clicks × daily_relevance
+    ├── ai_service.py      # Azure OpenAI GPT-4o wrapper (Azure AD auth)
+    ├── db_service.py      # Azure Cosmos DB NoSQL operations + caching
+    └── ranking.py         # Ranking formula: clicks × daily_relevance
+
+.github/workflows/
+└── deploy.yml             # CI/CD: auto-deploy to Azure on push to master
+
+startup.sh                 # Azure App Service startup script
 ```
+
+---
+
+## Deployment
+
+### How it works
+
+Push to `master` → GitHub Actions auto-deploys to Azure App Service.
+
+```
+git add . → git commit → git push  →  GitHub Actions  →  Azure App Service
+                                         (builds flat    (live at
+                                          zip, deploys    fup-demo-app.
+                                          via Kudu API)   azurewebsites.net)
+```
+
+The CI/CD workflow (`.github/workflows/deploy.yml`) flattens `backend/` and `frontend/` into a single directory and deploys it — no manual steps needed.
+
+### Azure Resources
+
+| Resource | Name | Purpose |
+|----------|------|---------|
+| **App Service** | `fup-demo-app` | Hosts the app (Linux, Python 3.12) |
+| **Cosmos DB** | `fup-demo-cosmos` | NoSQL database (database: `fup_db`, containers: `prompts`, `signals`) |
+| **Azure OpenAI** | `fup-demo-openai` | GPT-4o for answer generation |
+| **Managed Identity** | SystemAssigned | Auth to Cosmos DB and OpenAI (no API keys) |
+
+All services use **Azure AD authentication** via managed identity — no API keys are stored or needed.
 
 ---
 
@@ -66,123 +102,43 @@ rank_score = clicks × daily_relevance
 
 ---
 
-## Prerequisites
+## Local Development
+
+### Prerequisites
 
 - **Python 3.10+**
-- **Azure Subscription** with:
-  - [Azure Cosmos DB for NoSQL](https://learn.microsoft.com/azure/cosmos-db/)
-  - [Azure OpenAI Service](https://learn.microsoft.com/azure/ai-services/openai/) with a `gpt-4o` deployment
-- **Azure CLI** logged in (`az login`) — the app uses `DefaultAzureCredential` for authentication
+- **Azure CLI** logged in (`az login`)
+- Access to the Azure resources above
 
----
-
-## Setup
-
-### 1. Clone the repo
+### Quick Start
 
 ```bash
 git clone https://github.com/syedjaffar313/FUP-demo.git
 cd FUP-demo
 ```
 
-### 2. Provision Azure Resources
+Create `backend/.env`:
 
-Create a Resource Group, Cosmos DB account, and Azure OpenAI resource:
-
-```bash
-# Resource Group
-az group create --name fup-demo-rg --location swedencentral
-
-# Cosmos DB (NoSQL)
-az cosmosdb create --name your-cosmos-account --resource-group fup-demo-rg --kind GlobalDocumentDB
-az cosmosdb sql database create --account-name your-cosmos-account --resource-group fup-demo-rg --name fup_db
-az cosmosdb sql container create --account-name your-cosmos-account --resource-group fup-demo-rg --database-name fup_db --name prompts --partition-key-path /category
-az cosmosdb sql container create --account-name your-cosmos-account --resource-group fup-demo-rg --database-name fup_db --name signals --partition-key-path /prompt_id
-
-# Azure OpenAI
-az cognitiveservices account create --name your-openai-account --resource-group fup-demo-rg --kind OpenAI --sku S0 --location swedencentral
-az cognitiveservices account deployment create --name your-openai-account --resource-group fup-demo-rg --deployment-name gpt-4o --model-name gpt-4o --model-version 2024-08-06 --model-format OpenAI --sku-capacity 10 --sku-name Standard
+```env
+COSMOS_ENDPOINT=https://fup-demo-cosmos.documents.azure.com:443/
+COSMOS_DATABASE=fup_db
+AZURE_OPENAI_ENDPOINT=https://fup-demo-openai.openai.azure.com/
+AZURE_OPENAI_DEPLOYMENT=gpt-4o
+AZURE_OPENAI_USE_AD_AUTH=true
+APP_ENV=development
 ```
 
-Assign yourself the required RBAC roles:
-
-```bash
-# Get your user object ID
-USER_ID=$(az ad signed-in-user show --query id -o tsv)
-
-# Cosmos DB Data Contributor
-az cosmosdb sql role assignment create --account-name your-cosmos-account --resource-group fup-demo-rg --role-definition-name "Cosmos DB Built-in Data Contributor" --principal-id $USER_ID --scope "/"
-
-# Cognitive Services OpenAI User
-OPENAI_ID=$(az cognitiveservices account show --name your-openai-account --resource-group fup-demo-rg --query id -o tsv)
-az role assignment create --assignee $USER_ID --role "Cognitive Services OpenAI User" --scope $OPENAI_ID
-```
-
-### 3. Configure environment
+Install and run:
 
 ```bash
 cd backend
-cp .env.example .env
-```
-
-Edit `.env` with your endpoints:
-
-```env
-COSMOS_ENDPOINT=https://your-cosmos-account.documents.azure.com:443/
-COSMOS_DATABASE=fup_db
-AZURE_OPENAI_ENDPOINT=https://your-openai-account.openai.azure.com/
-AZURE_OPENAI_DEPLOYMENT=gpt-4o
-AZURE_OPENAI_USE_AD_AUTH=true
-```
-
-> **Note:** No API keys needed — the app uses Azure AD authentication via `DefaultAzureCredential`. Just make sure you're logged in with `az login`.
-
-### 4. Install dependencies
-
-```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# macOS/Linux
-source .venv/bin/activate
-
 pip install -r requirements.txt
-```
-
-### 5. Import FAQ data (300 questions)
-
-```bash
-python bulk_import.py
-```
-
-This imports 300 questions across 11 categories into Cosmos DB.
-
-### 6. Start the backend
-
-```bash
 python main.py
 ```
 
-Backend runs at `http://localhost:8000`. Verify: `http://localhost:8000/api/health`
+Backend runs at `http://localhost:8000`.
 
-### 7. Start the frontend
-
-```bash
-cd ../frontend
-python -m http.server 8080
-```
-
-Open `http://localhost:8080/fup.html` in your browser.
-
----
-
-## Pages
-
-| URL | Description |
-|-----|-------------|
-| `http://localhost:8080/fup.html` | **FUP page** — AI-powered prompts with ranking |
-| `http://localhost:8080/index.html` | **Traditional FAQ** — classic accordion for comparison |
-| `http://localhost:8080/admin.html` | **Admin dashboard** — analytics and signal monitoring |
+> **Note:** Cosmos DB has IP-restricted access. Local development may require adding your IP to the Cosmos DB firewall, or using the seed data for offline work.
 
 ---
 
@@ -196,7 +152,8 @@ Open `http://localhost:8080/fup.html` in your browser.
 | `POST` | `/api/chat/answer` | Get AI answer for a specific prompt |
 | `POST` | `/api/chat/followup` | Continue a conversation on a prompt |
 | `POST` | `/api/chat/bot` | Free-form chatbot (searches all prompts for context) |
-| `GET` | `/api/prompts/stats/overview` | Dashboard statistics |
+| `GET` | `/api/prompts/meta/categories` | List all categories |
+| `GET` | `/api/prompts/meta/analytics` | Dashboard statistics |
 | `GET` | `/api/health` | Health check |
 
 ---
@@ -218,7 +175,9 @@ Open `http://localhost:8080/fup.html` in your browser.
 - **Backend:** Python, FastAPI, Uvicorn
 - **Database:** Azure Cosmos DB for NoSQL
 - **AI:** Azure OpenAI GPT-4o
-- **Auth:** Azure AD (`DefaultAzureCredential`) — no API keys stored
+- **Auth:** Azure AD managed identity — no API keys
+- **CI/CD:** GitHub Actions → Kudu zipdeploy
+- **Hosting:** Azure App Service (Linux)
 
 ---
 
