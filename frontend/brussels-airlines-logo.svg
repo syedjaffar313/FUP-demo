@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" fill="none">
+  <!-- Text: brussels -->
+  <text x="10" y="48" font-family="'Source Sans 3', 'Segoe UI', Arial, sans-serif" font-size="38" font-weight="700" fill="#00256c" letter-spacing="-0.5">brussels</text>
+  <!-- Text: AIRLINES -->
+  <text x="12" y="68" font-family="'Source Sans 3', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="400" fill="#00256c" letter-spacing="5">AIRLINES</text>
+  <!-- Dot grid (3 columns x 3 rows) -->
+  <!-- Row 1 -->
+  <circle cx="270" cy="20" r="7" fill="#00256c"/>
+  <circle cx="292" cy="20" r="7" fill="#00256c"/>
+  <circle cx="314" cy="20" r="7" fill="#d4213d"/>
+  <circle cx="336" cy="20" r="7" fill="#d4213d"/>
+  <!-- Row 2 -->
+  <circle cx="270" cy="42" r="7" fill="#00256c"/>
+  <circle cx="292" cy="42" r="7" fill="#d4213d"/>
+  <circle cx="314" cy="42" r="7" fill="#d4213d"/>
+  <circle cx="336" cy="42" r="7" fill="#d4213d"/>
+  <!-- Row 3 -->
+  <circle cx="270" cy="64" r="7" fill="#d4213d"/>
+  <circle cx="292" cy="64" r="7" fill="#d4213d"/>
+  <circle cx="314" cy="64" r="7" fill="#d4213d"/>
+  <circle cx="336" cy="64" r="7" fill="#d4213d"/>
+</svg>

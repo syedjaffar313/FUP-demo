@@ -1,0 +1,60 @@
+name: Deploy to Azure App Service
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - 'README.md'
+      - 'caf-graphs/**'
+      - '*.ps1'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # ── Build a flat deployment package ──
+      # Azure App Service expects all files at the root of wwwroot.
+      # Local repo has backend/ and frontend/ subdirs, so we flatten them.
+      - name: Build flat deployment package
+        run: |
+          mkdir -p deploy-staging
+
+          # Backend files → root (preserving subdirectories like routes/, services/, models/)
+          cp -r backend/* deploy-staging/
+          rm -f deploy-staging/.env deploy-staging/.env.example
+
+          # Frontend files → root (alongside backend)
+          cp frontend/* deploy-staging/
+
+          # Startup script
+          cp startup.sh deploy-staging/
+
+          echo "=== Deployment package contents ==="
+          find deploy-staging -type f | head -40
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          cd deploy-staging
+          pip install -r requirements.txt
+
+      - name: Create deployment zip
+        run: |
+          cd deploy-staging
+          zip -r ../deploy.zip . -x '__pycache__/*' '*.pyc'
+          echo "Zip size: $(du -h ../deploy.zip | cut -f1)"
+
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: fup-demo-app
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: deploy.zip

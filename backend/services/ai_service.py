@@ -10,9 +10,18 @@ import logging
 logger = logging.getLogger(__name__)
 
 def _get_azure_ad_token_provider():
-    """Create a token provider using azure-identity for Azure AD auth."""
-    from azure.identity import DefaultAzureCredential, get_bearer_token_provider
-    credential = DefaultAzureCredential()
+    """Create a token provider using azure-identity for Azure AD auth.
+    In development: AzureCliCredential (fast, no IMDS timeout).
+    In production: DefaultAzureCredential (supports Managed Identity)."""
+    from azure.identity import get_bearer_token_provider
+    settings = get_settings()
+    if settings.app_env == "development":
+        from azure.identity import AzureCliCredential
+        logger.info("Using AzureCliCredential for OpenAI (dev mode)")
+        credential = AzureCliCredential()
+    else:
+        from azure.identity import DefaultAzureCredential
+        credential = DefaultAzureCredential()
     return get_bearer_token_provider(credential, "https://cognitiveservices.azure.com/.default")
 
 # System prompt that shapes all AI answers
@@ -33,14 +42,23 @@ class AIService:
 
     def __init__(self):
         settings = get_settings()
-        if settings.azure_openai_use_ad_auth:
-            logger.info("Using Azure AD authentication for OpenAI")
+        # Use Azure AD auth if:
+        # 1) Explicitly requested via config, OR
+        # 2) No API key is configured, OR
+        # 3) Running in production (Azure App Service uses managed identity)
+        use_ad = (settings.azure_openai_use_ad_auth
+                  or not settings.azure_openai_key
+                  or settings.app_env == "production")
+        if use_ad:
+            logger.info("Using Azure AD authentication for OpenAI (use_ad_auth=%s, has_key=%s, env=%s)",
+                        settings.azure_openai_use_ad_auth, bool(settings.azure_openai_key), settings.app_env)
             self.client = AzureOpenAI(
                 azure_endpoint=settings.azure_openai_endpoint,
                 azure_ad_token_provider=_get_azure_ad_token_provider(),
                 api_version=settings.azure_openai_api_version,
             )
         else:
+            logger.info("Using API key authentication for OpenAI")
             self.client = AzureOpenAI(
                 azure_endpoint=settings.azure_openai_endpoint,
                 api_key=settings.azure_openai_key,

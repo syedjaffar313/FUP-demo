@@ -12,6 +12,7 @@ build/
 .env.local
 .env.*.local
 *.env
+backend/.env.example
 
 # IDE
 .vscode/
@@ -27,6 +28,32 @@ ehthumbs.db
 
 # Logs
 *.log
+app_logs*/
+logs3/
+logs3.zip
+app_logs*.zip
 
 # Azure
 .azure/
+
+# Deploy artifacts (generated, not source)
+deploy.zip
+deploy_clean.zip
+deploy_fresh.zip
+*.zip
+
+# Temp scripts (one-off fixes, not needed in repo)
+check_server.ps1
+fix_deploy.ps1
+fix_cosmos_network.ps1
+
+# Duplicate project folder
+FUP-demo/
+
+# Node
+node_modules/
+package-lock.json
+
+# caf-graphs output
+caf-graphs/output/
+caf-graphs/__pycache__/

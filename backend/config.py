@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     # ── Cosmos DB ──
     cosmos_endpoint: str = ""
     cosmos_key: str = ""
-    cosmos_database: str = "fup"
+    cosmos_database: str = "fup_db"
     cosmos_container_prompts: str = "prompts"
     cosmos_container_signals: str = "signals"
 
@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     # ── App ──
     app_env: str = "production"
-    cors_origins: str = "http://localhost:8080,http://localhost:3000,http://localhost:8000,https://fup-demo-website.azurewebsites.net"
+    cors_origins: str = "http://localhost:8080,http://localhost:3000,http://localhost:8000,https://fup-demo-app.azurewebsites.net"
 
     # ── Admin ──
     admin_username: str = "admin"

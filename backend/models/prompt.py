@@ -2,7 +2,7 @@
 # Pydantic models for Prompt, Signal, Chat
 # ============================================================
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional
 from datetime import datetime
 import uuid
@@ -10,19 +10,19 @@ import uuid
 
 # ── Follow-up Q&A pair ──
 class FollowUp(BaseModel):
-    q: str
-    a: str
+    q: str = Field(..., min_length=1, max_length=500)
+    a: str = Field(..., max_length=5000)
 
 
 # ── Prompt document (stored in Cosmos DB) ──
 class Prompt(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    category: str
-    question: str
-    answer: str = ""                         # Seed answer (fallback if AI fails)
+    category: str = Field(..., min_length=1, max_length=100)
+    question: str = Field(..., min_length=3, max_length=500)
+    answer: str = Field("", max_length=5000)  # Seed answer (fallback if AI fails)
     clicks: int = 0                          # Total click signals
-    daily_relevance: float = 1.0             # 0.0 – 1.0, decays or boosted by admin
-    follow_ups: list[FollowUp] = []          # Pre-seeded follow-up pairs
+    daily_relevance: float = Field(1.0, ge=0.0, le=1.0)  # 0.0 – 1.0
+    follow_ups: list[FollowUp] = Field(default=[], max_length=20)
     created_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
 
@@ -41,18 +41,18 @@ class Signal(BaseModel):
 
 # ── API request / response schemas ──
 class PromptCreate(BaseModel):
-    category: str
-    question: str
-    answer: str = ""
-    daily_relevance: float = 1.0
-    follow_ups: list[FollowUp] = []
+    category: str = Field(..., min_length=1, max_length=100)
+    question: str = Field(..., min_length=3, max_length=500)
+    answer: str = Field("", max_length=5000)
+    daily_relevance: float = Field(1.0, ge=0.0, le=1.0)
+    follow_ups: list[FollowUp] = Field(default=[], max_length=20)
 
 
 class PromptUpdate(BaseModel):
-    category: Optional[str] = None
-    question: Optional[str] = None
-    answer: Optional[str] = None
-    daily_relevance: Optional[float] = None
+    category: Optional[str] = Field(None, min_length=1, max_length=100)
+    question: Optional[str] = Field(None, min_length=3, max_length=500)
+    answer: Optional[str] = Field(None, max_length=5000)
+    daily_relevance: Optional[float] = Field(None, ge=0.0, le=1.0)
     follow_ups: Optional[list[FollowUp]] = None
 
 
@@ -70,12 +70,12 @@ class PromptOut(BaseModel):
 
 
 class SignalCreate(BaseModel):
-    source: str = "click"
+    source: str = Field("click", pattern=r"^(click|expand|helpful|chat|search)$")
 
 
 class ChatRequest(BaseModel):
-    question: str
-    prompt_id: str
+    question: str = Field(..., min_length=1, max_length=1000)
+    prompt_id: str = Field(..., min_length=1, max_length=100)
 
 
 class ChatResponse(BaseModel):
@@ -83,9 +83,14 @@ class ChatResponse(BaseModel):
     prompt_id: str
 
 
+class ChatMessage(BaseModel):
+    role: str = Field(..., pattern=r"^(user|assistant)$")
+    content: str = Field(..., max_length=2000)
+
+
 class ChatBotRequest(BaseModel):
-    message: str
-    history: list[dict] = []   # [{"role":"user"|"assistant","content":"..."}]
+    message: str = Field(..., min_length=1, max_length=1000)
+    history: list[ChatMessage] = Field(default=[], max_length=20)
 
 
 class ChatBotResponse(BaseModel):

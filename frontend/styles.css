@@ -68,10 +68,12 @@ img {
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #00256c;
-    letter-spacing: -0.5px;
+    text-decoration: none;
+}
+
+.logo-img {
+    height: 40px;
+    width: auto;
 }
 
 .logo-dot {

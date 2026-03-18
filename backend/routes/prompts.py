@@ -2,12 +2,13 @@
 # /api/prompts — CRUD + ranking
 # ============================================================
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Depends
 from models.prompt import (
     Prompt, PromptCreate, PromptUpdate, PromptOut, AnalyticsOverview,
 )
 from services.db_service import get_db
 from services.ranking import rank_prompts, to_prompt_out
+from routes.admin import require_admin
 from datetime import datetime
 
 router = APIRouter(prefix="/api/prompts", tags=["Prompts"])
@@ -43,8 +44,8 @@ async def get_prompt(prompt_id: str):
 
 # ── POST /api/prompts ──
 @router.post("/", response_model=PromptOut, status_code=201)
-async def create_prompt(body: PromptCreate):
-    """Create a new prompt."""
+async def create_prompt(body: PromptCreate, _=Depends(require_admin)):
+    """Create a new prompt. (Admin only)"""
     db = get_db()
     prompt = Prompt(
         category=body.category,
@@ -59,8 +60,8 @@ async def create_prompt(body: PromptCreate):
 
 # ── PUT /api/prompts/{id} ──
 @router.put("/{prompt_id}", response_model=PromptOut)
-async def update_prompt(prompt_id: str, body: PromptUpdate):
-    """Update an existing prompt (partial)."""
+async def update_prompt(prompt_id: str, body: PromptUpdate, _=Depends(require_admin)):
+    """Update an existing prompt (partial). (Admin only)"""
     db = get_db()
     existing = db.find_prompt_by_id(prompt_id)
     if not existing:
@@ -75,8 +76,8 @@ async def update_prompt(prompt_id: str, body: PromptUpdate):
 
 # ── DELETE /api/prompts/{id} ──
 @router.delete("/{prompt_id}", status_code=204)
-async def delete_prompt(prompt_id: str):
-    """Delete a prompt."""
+async def delete_prompt(prompt_id: str, _=Depends(require_admin)):
+    """Delete a prompt. (Admin only)"""
     db = get_db()
     existing = db.find_prompt_by_id(prompt_id)
     if not existing:

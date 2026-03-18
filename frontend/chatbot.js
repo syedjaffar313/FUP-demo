@@ -7,7 +7,9 @@
 (() => {
     'use strict';
 
-    const API_BASE = 'http://localhost:8000/api';
+    const API_BASE = window.location.hostname === 'localhost'
+        ? 'http://localhost:8000/api'
+        : '/api';
     const widget    = document.getElementById('chatbot-widget');
     const toggle    = document.getElementById('chatbot-toggle');
     const panel     = document.getElementById('chatbot-panel');
