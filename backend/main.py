@@ -89,7 +89,19 @@ async def startup_event():
 # ── Health check ──
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "service": "FUP Backend"}
+    result = {"status": "ok", "service": "FUP Backend"}
+    try:
+        from services.db_service import get_db
+        db = get_db()
+        count = len(db.get_all_prompts())
+        result["database"] = "connected"
+        result["prompts"] = count
+    except Exception as e:
+        result["status"] = "degraded"
+        result["database"] = "error"
+        result["db_error"] = str(e)
+        logger.warning(f"Health check: DB unreachable — {e}")
+    return result
 
 
 # ── Debug / diagnostic endpoint (admin-only) ──

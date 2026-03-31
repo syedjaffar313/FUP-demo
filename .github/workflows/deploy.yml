@@ -53,9 +53,35 @@ jobs:
 
       - name: Verify deployment
         run: |
-          sleep 15
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://fup-demo-app.azurewebsites.net/api/health)
-          echo "Health check status: $STATUS"
+          echo "Waiting for app to warm up..."
+          for i in 1 2 3 4 5 6; do
+            sleep 15
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://fup-demo-app.azurewebsites.net/api/health)
+            echo "Health check attempt $i: $STATUS"
+            if [ "$STATUS" = "200" ]; then break; fi
+          done
           if [ "$STATUS" != "200" ]; then
-            echo "::warning::Health check returned $STATUS"
+            echo "::error::Health check failed with status $STATUS"
+            exit 1
           fi
+
+      - name: Verify database connectivity
+        run: |
+          echo "Checking if prompts load from Cosmos DB..."
+          RESPONSE=$(curl -s -w "\n%{http_code}" https://fup-demo-app.azurewebsites.net/api/prompts/)
+          HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+          BODY=$(echo "$RESPONSE" | head -n -1)
+
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "::error::Prompts endpoint returned HTTP $HTTP_CODE — Cosmos DB may be unreachable!"
+            echo "Response: $BODY"
+            exit 1
+          fi
+
+          COUNT=$(echo "$BODY" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))" 2>/dev/null || echo "0")
+          echo "Prompts loaded: $COUNT"
+          if [ "$COUNT" -lt "1" ]; then
+            echo "::error::No prompts returned — database may be empty or inaccessible"
+            exit 1
+          fi
+          echo "Database connectivity verified — $COUNT prompts available"
